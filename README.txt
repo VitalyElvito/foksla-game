@@ -6,3 +6,5 @@ FOKSLA Alpha 0.5 — тестовая сборка, 20.12.2026
 Phaser загружается с CDN, необходим интернет. Браузерная проверка с реальным Phaser не проведена из-за отсутствия доступа к CDN в среде разработки.
 
 Alpha 0.5.2: mobile safe areas, stable viewport, menu background contain, dark logo, card preload.
+
+Alpha 0.5.3: user walk frames 5–8, menu logo and uncropped foreground, synthesized vehicle effects. Safari device test pending.
