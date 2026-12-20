@@ -5,3 +5,5 @@ Based on Alpha 0.5.4; assets and save schema unchanged.
 Safari device testing required.
 
 Alpha 0.5.6: переговорная, постраничные диалоги.
+
+Alpha 0.5.7: meeting camera cover, larger actors, fixed landscape framing. Device testing required.
