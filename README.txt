@@ -9,3 +9,9 @@ Alpha 0.10.0: four finishing missions, original interior/furniture/finished asse
 Alpha 0.10.1: 11 сюжетных сцен между миссиями; пропуск, назад/далее, сохранение просмотра.
 
 Alpha 0.10.2: original field panoramas, cover camera, overlay controls, full scrollable dialogue with actions.
+
+Alpha 0.12.0: SMM photo interlude before acceptance, revised humor, final team screen. Existing mission indices unchanged.
+
+Alpha 0.12.2: delivery interlude after KT-06, 8 seconds, skip/Esc, original truck and road assets, original logo. Includes 0.12.0 changes.
+
+Alpha 0.12.2: 9 procedural music themes, recurring synthesized birds and forest ambience; cumulative update from 0.11.0.
