@@ -3,3 +3,5 @@ Replace index.html, game.js, README.txt.
 Dedicated footer and compact scrollable dialogue above actors.
 Based on Alpha 0.5.4; assets and save schema unchanged.
 Safari device testing required.
+
+Alpha 0.5.6: переговорная, постраничные диалоги.
