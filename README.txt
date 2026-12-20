@@ -1,2 +1,1 @@
-FOKSLA Alpha 0.9.0
-Глава 04: восемь заданий, отдельный закрываемый журнал. Схемы условные.
+Alpha 0.9.2 — original backgrounds retained; foreground occlusion and signage overlays. HQ car replacement pending.
