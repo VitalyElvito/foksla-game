@@ -1,3 +1,3 @@
-FOKSLA Alpha 0.5.13
-Office foreground desk, working pose alignment and normalized height.
-Replace index.html, game.js, README.txt over 0.5.11.
+FOKSLA Alpha 0.5.14
+Olga working frame: compensate 47 px bottom transparency and normalize visible height.
+Replace three files over 0.5.13.
