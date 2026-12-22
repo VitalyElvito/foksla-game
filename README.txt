@@ -17,3 +17,5 @@ Alpha 0.12.2: delivery interlude after KT-06, 8 seconds, skip/Esc, original truc
 Alpha 0.12.2: 9 procedural music themes, recurring synthesized birds and forest ambience; cumulative update from 0.11.0.
 
 Alpha 0.13.0: F017/F018, новые задания, полный каталог команды, доставка x2. Старые индексы миссий сохранены. Для новых заданий ранних глав начать заново.
+
+Alpha 0.13.1: F017 permanent office roster; NPC spacing adjusted. Existing save retained.
