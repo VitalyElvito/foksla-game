@@ -39,9 +39,33 @@ function meetingDialog(i=0){if(state.launch){show('Проект запущен!'
 function oldDialog(slot){const npc=crew(state.stage)[slot];if(!state.met.includes(npc.card)){state.met.push(npc.card);save()}let i=activeTasks().findIndex((t,j)=>t.card===npc.card&&!state.storyDone.includes((state.mission||0)*10+j));if(i<0)i=activeTasks().findIndex(t=>t.card===npc.card);if(i<0){show(npc.name,'На этом этапе у меня нет обязательных задач. Загляни в журнал проекта.',npc.card,true);return}const t=activeTasks()[i],id=(state.mission||0)*10+i,done=state.storyDone.includes(id),repair=state.extra.includes(id);if(t.mini&&!done){if(t.card===13&&!state.engineerIntro){show(t.name,'Привет! Я Евгения, проектировщик. Помогаю согласовывать инженерные сети с архитектурой и конструкциями. Давай проверим, где коммуникации пересекают несущие элементы.',13,true);button('Проверить инженерные сети',()=>{state.engineerIntro=true;save();$('dialog').hidden=true;openMini(t,id)});return}openMini(t,id);return}show(t.name,done?'Задание выполнено.':repair?t.fix:t.q,t.card,true);if(!state.met.includes(t.card))state.met.push(t.card);save();if(done)return;(repair?t.repair:t.a).forEach((v,j)=>button(v,()=>{if(repair&&j===0){state.extra=state.extra.filter(x=>x!==id);save();oldDialog(slot)}else if(!repair&&j===t.correct){state.storyDone.push(id);save();safePlay('success');oldDialog(slot)}else{if(!repair&&!state.extra.includes(id))state.extra.push(id);state.mistakes++;save();safePlay('error');oldDialog(slot)}}))}
 function talk(){if(mode!=='play'||!hero)return;const near=npcs.map((n,i)=>({i,d:Math.abs(n.x-hero.x)})).sort((a,b)=>a.d-b.d)[0];if(near&&near.d<200){if(state.stage==='meeting')meetingDialog();else if(workStages.includes(state.stage))oldDialog(near.i)}else $('status').textContent='Подойдите ближе к коллеге'}
 $('sound').onclick=()=>{try{audio.toggle()}catch(e){console.warn(e)}};$('brief').onclick=()=>{if(mode==='play')briefing()};$('journal').onclick=()=>{if(mode!=='play')return;const b=getBrief();setMode('modal');$('taskTitle').textContent=b?.title||'Журнал проекта';const list=$('taskList');list.replaceChildren();(b?.tasks||[]).forEach((v,i)=>{const el=document.createElement('p');el.textContent=(state.storyDone.includes((state.mission||0)*10+i)?'✓ ':state.extra.includes((state.mission||0)*10+i)?'! ':'○ ')+v;list.append(el)});$('taskPanel').hidden=false};$('close').onclick=close;$('taskExit').onclick=()=>{$('taskPanel').hidden=true;setMode('play')};window.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('taskPanel').hidden){$('taskExit').click();e.preventDefault()}});$('talk').onclick=talk;$('next').onclick=()=>{if(mode!=='play')return;if(state.stage==='meeting'&&state.launch)transition('office');else if(workStages.includes(state.stage)&&missionReady()){if(state.mission===3){show('КТ-01 · Инициация завершена','Цели, ТЗ, исходные данные и бюджет согласованы. Переходим к проектированию.',1);button('Начать проектирование',()=>{state.mission=4;save();briefing()})}else if(state.mission===9){show('КТ-03 · Проектирование завершено','Комплект проверен. Следующий этап — подготовка строительства.',1);button('Начать подготовку',()=>{state.mission=10;save();briefing()})}else if(state.mission===12){show('КТ-04 · Ресурсы согласованы','Смета, график и поставки согласованы. Пора на объект!',1);button('Поехали',()=>{state.mission=13;transition('road')})}else if(state.mission===13){show('КТ-05 · Площадка готова','Подготовка завершена. Следующая глава — производство и строительство.',1);button('На производство',()=>{travelScene(true,()=>{state.mission=14;transition('production')})})}else if(state.mission>=14){const gates={15:'КТ-07 · Фундамент принят',16:'КТ-06 · Комплект принят',19:'КТ-08 · Каркас принят',20:'КТ-09 · Тепловой контур принят',21:'КТ-10 · Скрытые сети приняты',22:'КТ-11 · Черновая отделка принята',23:'КТ-12 · Чистовая отделка принята',24:'КТ-13 · Мебель и оборудование приняты',25:'КТ-14 · Благоустройство принято',27:'КТ-15 · Итоговая приёмка',29:'КТ-16 · Передача в эксплуатацию'};const next=()=>{if(state.mission===29){state.completed=true;save();showFinal();return}if(state.mission===14||state.mission===15||state.mission===16){const advance=()=>{state.mission++;transition(buildStages[state.mission-14])};if(state.mission===14)travelScene(false,advance);else if(state.mission===15)travelScene(true,advance);else deliveryScene(()=>travelScene(false,advance));return}state.mission++;transition(buildStages[state.mission-14])};if(gates[state.mission]){show(gates[state.mission],state.mission===25?'Здание готово. Следующий этап — итоговая приёмка.':state.mission===21?'Основные СМР завершены. Переходим к отделке.':'Результат проверки зафиксирован.',1);button(state.mission===29?'Передать ключи':state.mission===25?'Начать приёмку':'Продолжить',next)}else next()}else{state.mission++;save();briefing()}}};$('reset').onclick=()=>{if(confirm('Начать новую игру Alpha 0.5? Прогресс этой версии будет удалён.')){try{localStorage.removeItem(key)}catch{}location.reload()}};
+// iOS pointer routing uses the actual event target, not a second hit test.
+const appleTouch=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+let lastTouchInput=-Infinity, activePointer=null;
+function releaseControls(){activePointer=null;stop();lastTouchInput=-Infinity;}
+if(appleTouch){
+ let recent=null;
+ const buttonTarget=e=>e.target instanceof Element?e.target.closest('button'):null;
+ window.addEventListener('pointerdown',e=>{
+  const b=buttonTarget(e);if(!b||b.disabled||!e.isPrimary||e.button!==0)return;
+  const move=b.id==='left'||b.id==='right';
+  if(move&&(mode!=='play'||menuOpen))return;
+  activePointer={id:e.pointerId,b,move,x:e.clientX,y:e.clientY};
+  if(e.cancelable)e.preventDefault();
+  if(move){held='ios-pointer';direction=b.id==='left'?-1:1;}
+ },{capture:true,passive:false});
+ window.addEventListener('pointermove',e=>{const a=activePointer;if(!a||a.id!==e.pointerId)return;if(!a.move&&Math.hypot(e.clientX-a.x,e.clientY-a.y)>24)activePointer=null;},{capture:true,passive:true});
+ window.addEventListener('pointerup',e=>{
+  const a=activePointer;if(!a||a.id!==e.pointerId)return;activePointer=null;
+  if(e.cancelable)e.preventDefault();
+  if(a.move){stop();return;}
+  if(!a.b.isConnected||a.b.disabled||Math.hypot(e.clientX-a.x,e.clientY-a.y)>24)return;
+  recent={b:a.b,time:performance.now()};a.b.click();
+ },{capture:true,passive:false});
+ window.addEventListener('pointercancel',e=>{if(activePointer?.id===e.pointerId)releaseControls();},true);
+ window.addEventListener('click',e=>{if(e.isTrusted&&recent&&buttonTarget(e)===recent.b&&performance.now()-recent.time<700){e.preventDefault();e.stopImmediatePropagation();}},{capture:true});
+}else{
 // DOM controls: capture touch before the game canvas; use current screen rectangles.
-let lastTouchInput=-Infinity;
-function releaseControls(){stop();lastTouchInput=-Infinity;}
 function movementAt(x,y){for(const [id,d] of [['left',-1],['right',1]]){const el=$(id),r=el.getBoundingClientRect();if(!el.disabled&&x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom)return d}return 0}
 function canMove(){return mode==='play'&&!menuOpen&&!document.querySelector('.deliveryScene,.travelScene,.photoOverlay,.teamFinal')&&$('storyScene').hidden}
 document.addEventListener('touchstart',e=>{if(!canMove())return;for(const t of e.changedTouches){const d=movementAt(t.clientX,t.clientY);if(!d)continue;lastTouchInput=performance.now();if(e.cancelable)e.preventDefault();e.stopPropagation();held=t.identifier;direction=d;break}},{capture:true,passive:false});
@@ -49,20 +73,11 @@ document.addEventListener('touchmove',e=>{if(typeof held!=='number')return;const
 for(const ev of ['touchend','touchcancel'])document.addEventListener(ev,e=>{if(Array.from(e.changedTouches).some(t=>t.identifier===held)){if(e.cancelable)e.preventDefault();stop()}},{capture:true,passive:false});
 for(const [id,d] of [['left',-1],['right',1]])$(id).addEventListener('mousedown',e=>{if(performance.now()-lastTouchInput<800||e.button!==0||!canMove()||$(id).disabled)return;e.preventDefault();held='mouse';direction=d});
 window.addEventListener('mouseup',()=>{if(held==='mouse')stop()});
-for(const ev of ['blur','pagehide','orientationchange'])window.addEventListener(ev,releaseControls);document.addEventListener('visibilitychange',releaseControls);document.addEventListener('contextmenu',e=>{if(mode==='play')e.preventDefault()});document.addEventListener('selectstart',e=>e.preventDefault());
-// iOS: activate DOM buttons from a completed touch, independently of Safari's synthetic click.
-const appleTouch=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-if(appleTouch){
- let tap=null,lastActivation=null;
- const buttonAt=(x,y)=>{const el=document.elementFromPoint(x,y);return el?.closest('button')||null};
- const clearTap=()=>{tap=null};
- window.addEventListener('orientationchange',clearTap);window.addEventListener('resize',clearTap);
- document.addEventListener('touchstart',e=>{tap=null;if(e.touches.length!==1)return;const t=e.changedTouches[0],b=buttonAt(t.clientX,t.clientY);if(!b||b.disabled||['left','right'].includes(b.id))return;tap={id:t.identifier,b,x:t.clientX,y:t.clientY};},{capture:true,passive:true});
- document.addEventListener('touchmove',e=>{if(!tap)return;const t=Array.from(e.touches).find(t=>t.identifier===tap.id);if(!t||Math.hypot(t.clientX-tap.x,t.clientY-tap.y)>12)clearTap();},{capture:true,passive:true});
- document.addEventListener('touchcancel',clearTap,true);
- document.addEventListener('touchend',e=>{if(!tap)return;const a=tap;tap=null;const t=Array.from(e.changedTouches).find(t=>t.identifier===a.id);if(!t||!a.b.isConnected||a.b.disabled||buttonAt(t.clientX,t.clientY)!==a.b||Math.hypot(t.clientX-a.x,t.clientY-a.y)>12)return;if(e.cancelable)e.preventDefault();lastActivation={x:t.clientX,y:t.clientY,time:performance.now()};a.b.click();},{capture:true,passive:false});
- document.addEventListener('click',e=>{if(e.isTrusted&&lastActivation&&performance.now()-lastActivation.time<650&&Math.hypot(e.clientX-lastActivation.x,e.clientY-lastActivation.y)<25){e.preventDefault();e.stopImmediatePropagation();}},{capture:true});
+document.addEventListener('contextmenu',e=>{if(mode==='play')e.preventDefault()});document.addEventListener('selectstart',e=>e.preventDefault());
+
 }
+for(const ev of ['blur','pagehide','orientationchange'])window.addEventListener(ev,releaseControls);
+document.addEventListener('visibilitychange',releaseControls);
 // Canvas has no pointer-driven gameplay; keep native DOM buttons above it.
 let started=false, menuOpen=true, gameInstance;
 function menuPage(title,build){$('menuButtons').hidden=true;$('menuButtons').style.display='none';const c=$('menuContent');c.hidden=false;c.replaceChildren();const h=document.createElement('h2');h.textContent=title;c.append(h);build(c);const b=document.createElement('button');b.textContent='Назад';b.onclick=menuHome;c.append(b)}
