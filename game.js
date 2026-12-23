@@ -50,6 +50,19 @@ for(const ev of ['touchend','touchcancel'])document.addEventListener(ev,e=>{if(A
 for(const [id,d] of [['left',-1],['right',1]])$(id).addEventListener('mousedown',e=>{if(performance.now()-lastTouchInput<800||e.button!==0||!canMove()||$(id).disabled)return;e.preventDefault();held='mouse';direction=d});
 window.addEventListener('mouseup',()=>{if(held==='mouse')stop()});
 for(const ev of ['blur','pagehide','orientationchange'])window.addEventListener(ev,releaseControls);document.addEventListener('visibilitychange',releaseControls);document.addEventListener('contextmenu',e=>{if(mode==='play')e.preventDefault()});document.addEventListener('selectstart',e=>e.preventDefault());
+// iOS: activate DOM buttons from a completed touch, independently of Safari's synthetic click.
+const appleTouch=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+if(appleTouch){
+ let tap=null,lastActivation=null;
+ const buttonAt=(x,y)=>{const el=document.elementFromPoint(x,y);return el?.closest('button')||null};
+ const clearTap=()=>{tap=null};
+ window.addEventListener('orientationchange',clearTap);window.addEventListener('resize',clearTap);
+ document.addEventListener('touchstart',e=>{tap=null;if(e.touches.length!==1)return;const t=e.changedTouches[0],b=buttonAt(t.clientX,t.clientY);if(!b||b.disabled||['left','right'].includes(b.id))return;tap={id:t.identifier,b,x:t.clientX,y:t.clientY};},{capture:true,passive:true});
+ document.addEventListener('touchmove',e=>{if(!tap)return;const t=Array.from(e.touches).find(t=>t.identifier===tap.id);if(!t||Math.hypot(t.clientX-tap.x,t.clientY-tap.y)>12)clearTap();},{capture:true,passive:true});
+ document.addEventListener('touchcancel',clearTap,true);
+ document.addEventListener('touchend',e=>{if(!tap)return;const a=tap;tap=null;const t=Array.from(e.changedTouches).find(t=>t.identifier===a.id);if(!t||!a.b.isConnected||a.b.disabled||buttonAt(t.clientX,t.clientY)!==a.b||Math.hypot(t.clientX-a.x,t.clientY-a.y)>12)return;if(e.cancelable)e.preventDefault();lastActivation={x:t.clientX,y:t.clientY,time:performance.now()};a.b.click();},{capture:true,passive:false});
+ document.addEventListener('click',e=>{if(e.isTrusted&&lastActivation&&performance.now()-lastActivation.time<650&&Math.hypot(e.clientX-lastActivation.x,e.clientY-lastActivation.y)<25){e.preventDefault();e.stopImmediatePropagation();}},{capture:true});
+}
 // Canvas has no pointer-driven gameplay; keep native DOM buttons above it.
 let started=false, menuOpen=true, gameInstance;
 function menuPage(title,build){$('menuButtons').hidden=true;$('menuButtons').style.display='none';const c=$('menuContent');c.hidden=false;c.replaceChildren();const h=document.createElement('h2');h.textContent=title;c.append(h);build(c);const b=document.createElement('button');b.textContent='Назад';b.onclick=menuHome;c.append(b)}
