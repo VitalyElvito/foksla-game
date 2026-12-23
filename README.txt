@@ -21,3 +21,7 @@ Alpha 0.13.0: F017/F018, новые задания, полный каталог 
 Alpha 0.13.1: F017 permanent office roster; NPC spacing adjusted. Existing save retained.
 
 Alpha 0.13.3: production work poses, foreground bench, wider NPC distribution. Cumulative from 0.13.1.
+
+Alpha 0.13.4: updated cutscene dialogue from user script; stage direction displayed as text.
+
+Alpha 0.13.5: full dialog text, task revisions, travel transitions, loading animation, loading scene alignment.
