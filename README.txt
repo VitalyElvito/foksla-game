@@ -25,3 +25,5 @@ Alpha 0.13.3: production work poses, foreground bench, wider NPC distribution. C
 Alpha 0.13.4: updated cutscene dialogue from user script; stage direction displayed as text.
 
 Alpha 0.13.5: full dialog text, task revisions, travel transitions, loading animation, loading scene alignment.
+
+Alpha 0.13.6: loading camera and actor baseline, safe-area dialog margins, original logo on interior and album backgrounds, synthesized thunder.
