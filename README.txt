@@ -27,3 +27,5 @@ Alpha 0.13.4: updated cutscene dialogue from user script; stage direction displa
 Alpha 0.13.5: full dialog text, task revisions, travel transitions, loading animation, loading scene alignment.
 
 Alpha 0.13.6: loading camera and actor baseline, safe-area dialog margins, original logo on interior and album backgrounds, synthesized thunder.
+
+Beta 0.1.0: author information, optional external YooMoney support, final support button, independent reverse travel animation. Closed beta pending permissions.
